@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="daylight"] {
+  --bg-desk: #E4E0D7;
+  --bg-surface: #F7F5EF;
+  --bg-elevated: #FFFFFF;
+  --bg-chrome: #1B232C;
+  --bg-chrome-hover: #27323F;
+  --bg-subtle: #EDEAE1;
+  --ink-primary: #172026;
+  --ink-muted: #5A6570;
+  --ink-on-chrome: #F4F1EA;
+  --ink-on-chrome-muted: #A9B4C0;
+  --accent-primary: #1C4D7A;
+  --accent-primary-soft: rgba(28, 77, 122, 0.11);
+  --accent-signal: #B93815;
+  --accent-signal-soft: rgba(185, 56, 21, 0.11);
+  --accent-positive: #1F6F50;
+  --accent-positive-soft: rgba(31, 111, 80, 0.11);
+  --border-subtle: #CEC8BC;
+  --border-strong: #B6AFA0;
+  --map-grid: rgba(23, 32, 38, 0.08);
+  --map-water: #EAE6DC;
+  --shadow-window: 0 12px 30px rgba(23, 32, 38, 0.16);
+}
+
+[data-theme="night"] {
+  --bg-desk: #11161D;
+  --bg-surface: #18202A;
+  --bg-elevated: #202A37;
+  --bg-chrome: #0D1117;
+  --bg-chrome-hover: #1D2633;
+  --bg-subtle: #141B24;
+  --ink-primary: #E8E5DC;
+  --ink-muted: #93A0AE;
+  --ink-on-chrome: #E8E5DC;
+  --ink-on-chrome-muted: #7D8B99;
+  --accent-primary: #5B9BD5;
+  --accent-primary-soft: rgba(91, 155, 213, 0.15);
+  --accent-signal: #E06C4B;
+  --accent-signal-soft: rgba(224, 108, 75, 0.15);
+  --accent-positive: #4BA882;
+  --accent-positive-soft: rgba(75, 168, 130, 0.15);
+  --border-subtle: #2C3745;
+  --border-strong: #3C4B5E;
+  --map-grid: rgba(232, 229, 220, 0.07);
+  --map-water: #141B24;
+  --shadow-window: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+:root {
+  --font-serif: Georgia, 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', 'Noto Serif JP', serif;
+  --font-sans: 'Plus Jakarta Sans', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans CJK JP', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-desk);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile cartographic desk grid texture */
+.desk-backdrop {
+  background-color: var(--bg-desk);
+  background-image:
+    linear-gradient(to right, var(--map-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--map-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Subtle custom scrollbars matching paper & slate palette */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+@keyframes mapNodePulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.map-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapNodePulse 2.4s ease-out infinite;
+}
+
+@keyframes routeFlow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.map-route-flow {
+  animation: routeFlow 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-pulse-ring,
+  .map-route-flow {
+    animation: none;
+  }
+}
