@@ -197,6 +197,25 @@ export function buildStorm1936(lang: Language = 'ja'): WorldState {
           : 'Pursue diplomatic settlement in North China (CHN_NORTH)',
       },
     ],
+    scheduledEvents: [
+      {
+        id: 'rhineland_remilitarization',
+        triggerTurn: 3,
+        promptNote: ja
+          ? '歴史イベント（1936年3月）: ドイツ軍がラインラント非武装地帯（DEU_RHINE）へ進駐します。territoryTransfers に { "stateId": "DEU_RHINE", "newFactionId": "germany" } を必ず含めてください。'
+          : 'Scheduled world event (March 1936): German forces enter the demilitarized Rhineland (DEU_RHINE). Include { "stateId": "DEU_RHINE", "newFactionId": "germany" } in territoryTransfers.',
+        fallbackTerritoryTransfers: [
+          {
+            stateId: 'DEU_RHINE',
+            newFactionId: 'germany',
+            controllerName: ja ? 'ドイツ国（ラインラント進駐）' : 'Germany (Remilitarized)',
+            statusNote: ja
+              ? '独軍がラインラント非武装地帯へ電撃進駐、英仏が激震'
+              : 'German forces enter the Rhineland, shaking London and Paris',
+          },
+        ],
+      },
+    ],
     metrics: [
       {
         id: 'stability',

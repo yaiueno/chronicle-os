@@ -197,6 +197,18 @@ export interface StressAnchor {
   mitigationHint: string;
 }
 
+export interface ScheduledWorldEvent {
+  id: string;
+  triggerTurn: number;
+  promptNote: string;
+  fallbackTerritoryTransfers?: Array<{
+    stateId: string;
+    newFactionId: string;
+    controllerName?: string;
+    statusNote?: string;
+  }>;
+}
+
 export interface WorldState {
   id: string;
   presetId?: string;
@@ -222,6 +234,7 @@ export interface WorldState {
   sealanes?: SealaneAnchor[];
   nationalProjects?: NationalProjectAnchor[];
   stressAnchors?: StressAnchor[];
+  scheduledEvents?: ScheduledWorldEvent[];
   metrics: MetricDef[];
   regions: RegionNode[];
   factions: Faction[];

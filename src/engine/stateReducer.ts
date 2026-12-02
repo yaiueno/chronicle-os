@@ -238,20 +238,18 @@ export function applyTurnDelta(
       };
     }
   }
-  if (
-    world.presetId === 'storm-1936' &&
-    nextTurn === 3 &&
-    !nextStateOverrides.DEU_RHINE
-  ) {
-    const ja = (world.worldLanguage ?? 'ja') === 'ja';
-    nextStateOverrides.DEU_RHINE = {
-      factionId: 'germany',
-      controllerName: ja ? 'ドイツ国（ラインラント進駐）' : 'Germany (Remilitarized)',
-      statusNote: ja
-        ? '独軍がラインラント非武装地帯へ電撃進駐、英仏が激震'
-        : 'German forces enter the Rhineland, shaking London and Paris',
-      updatedTurn: nextTurn,
-    };
+  for (const ev of world.scheduledEvents ?? []) {
+    if (ev.triggerTurn !== nextTurn || !ev.fallbackTerritoryTransfers) continue;
+    for (const tr of ev.fallbackTerritoryTransfers) {
+      if (!nextStateOverrides[tr.stateId]) {
+        nextStateOverrides[tr.stateId] = {
+          factionId: tr.newFactionId,
+          controllerName: tr.controllerName,
+          statusNote: tr.statusNote,
+          updatedTurn: nextTurn,
+        };
+      }
+    }
   }
 
   const nextDomesticFactions = world.domesticFactions

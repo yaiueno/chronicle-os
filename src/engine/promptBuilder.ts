@@ -47,7 +47,10 @@ function buildWorldDigest(world: WorldState): string {
   if (world.stressAnchors && world.stressAnchors.length > 0) {
     anchorLines.push(
       `STRESS ANCHORS:\n${world.stressAnchors
-        .map((s) => `- ${s.id} (${s.name}): pressure=${s.pressure}/${s.threshold}, status=${s.status}`)
+        .map(
+          (s) =>
+            `- ${s.id} (${s.name}): pressure=${s.pressure}/${s.threshold}, status=${s.status}, mitigation="${s.mitigationHint}"`,
+        )
         .join('\n')}`,
     );
   }
@@ -108,7 +111,7 @@ Respond with ONLY a single valid JSON object matching this exact schema (no mark
   ],
   "suggestedActions": ["<action option 1>", "<action option 2>", "<action option 3>"],
   "territoryTransfers": [
-    { "stateId": "<GeoJSON state id e.g. CHN_NORTH, DEU_RHINE, IDN_SUMATRA>", "newFactionId": "<faction id>", "controllerName": "<optional>", "statusNote": "<optional>" }
+    { "stateId": "<GeoJSON state id from map>", "newFactionId": "<faction id>", "controllerName": "<optional>", "statusNote": "<optional>" }
   ],
   "domesticFactionUpdates": [
     { "id": "<existing domestic faction id>", "loyaltyDelta": <int>, "stance": "<optional>" }
@@ -122,16 +125,17 @@ Respond with ONLY a single valid JSON object matching this exact schema (no mark
 }
 
 Include 1-2 news items, 2-3 socialPosts with varied sentiment, 1-2 characterMessages from relevant NPCs, and exactly 3 concise suggestedActions. Only reference existing IDs. Omit territoryTransfers/anchor updates if unchanged.
-For stressUpdates: when the player takes mitigating, diplomatic, or relief actions directly targeting a stress anchor (such as rural relief for coup pressure, North China accord, or European deterrence), reduce that anchor's pressure (-15 to -35) so de-escalation visibly lowers alerts instead of monotonically rising.`;
+For stressUpdates: when the player's directive directly addresses a stress anchor's mitigation path or de-escalates its underlying crisis, apply a meaningful negative pressureDelta (-15 to -35) so successful mitigation visibly lowers alerts rather than rising monotonically.`;
 
-  const historicalTriggerNote =
-    world.presetId === 'storm-1936' &&
-    world.turn + 1 === 3 &&
-    !world.stateOverrides?.DEU_RHINE
-      ? `\n\nHISTORICAL EVENT TRIGGER (March 1936 / Turn 3): German forces remilitarize the Rhineland (DEU_RHINE). You MUST include { "stateId": "DEU_RHINE", "newFactionId": "germany", "controllerName": "${outputLanguage === 'ja' ? 'ドイツ国（ラインラント進駐）' : 'Germany (Remilitarized)'}" } in territoryTransfers.`
+  const dueEvents = (world.scheduledEvents ?? []).filter(
+    (ev) => ev.triggerTurn === world.turn + 1,
+  );
+  const scheduledEventNote =
+    dueEvents.length > 0
+      ? `\n\nSCHEDULED EVENTS FOR NEXT TURN:\n${dueEvents.map((ev) => `- ${ev.promptNote}`).join('\n')}`
       : '';
 
-  const user = `${buildWorldDigest(world)}${historicalTriggerNote}
+  const user = `${buildWorldDigest(world)}${scheduledEventNote}
 
 PLAYER COMMAND FOR THIS TURN:
 """
