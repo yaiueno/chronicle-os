@@ -121,9 +121,17 @@ Respond with ONLY a single valid JSON object matching this exact schema (no mark
   ]
 }
 
-Include 1-2 news items, 2-3 socialPosts with varied sentiment, 1-2 characterMessages from relevant NPCs, and exactly 3 concise suggestedActions. Only reference existing IDs. Omit territoryTransfers/anchor updates if unchanged.`;
+Include 1-2 news items, 2-3 socialPosts with varied sentiment, 1-2 characterMessages from relevant NPCs, and exactly 3 concise suggestedActions. Only reference existing IDs. Omit territoryTransfers/anchor updates if unchanged.
+For stressUpdates: when the player takes mitigating, diplomatic, or relief actions directly targeting a stress anchor (such as rural relief for coup pressure, North China accord, or European deterrence), reduce that anchor's pressure (-15 to -35) so de-escalation visibly lowers alerts instead of monotonically rising.`;
 
-  const user = `${buildWorldDigest(world)}
+  const historicalTriggerNote =
+    world.presetId === 'storm-1936' &&
+    world.turn + 1 === 3 &&
+    !world.stateOverrides?.DEU_RHINE
+      ? `\n\nHISTORICAL EVENT TRIGGER (March 1936 / Turn 3): German forces remilitarize the Rhineland (DEU_RHINE). You MUST include { "stateId": "DEU_RHINE", "newFactionId": "germany", "controllerName": "${outputLanguage === 'ja' ? 'ドイツ国（ラインラント進駐）' : 'Germany (Remilitarized)'}" } in territoryTransfers.`
+      : '';
+
+  const user = `${buildWorldDigest(world)}${historicalTriggerNote}
 
 PLAYER COMMAND FOR THIS TURN:
 """

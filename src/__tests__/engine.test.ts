@@ -339,6 +339,23 @@ describe('LLM client', () => {
     expect(delta.narrative).toContain('緊張が緩和');
     expect(delta.metricDeltas[0]?.delta).toBe(-6);
   });
+
+  it('rejects meaningless spam before calling remote BYOK LLM API', async () => {
+    const world = createPresetWorld('storm-1936', 'ja');
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const cfg: LLMConfig = {
+      provider: 'gemini',
+      baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+      apiKey: 'test-gemini-key-123',
+      model: 'gemini-4-hydrogen',
+      outputLanguage: 'ja',
+      temperature: 0.75,
+    };
+    const delta = await runTurnSimulation(world, 'ああああテスト', cfg);
+    expect(delta.rejected).toBe(true);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
 });
 
 describe('v0.3 GeoJSON state-split & storm-1936', () => {
@@ -413,6 +430,21 @@ describe('v0.3 GeoJSON state-split & storm-1936', () => {
     expect(rolled.turn).toBe(1);
     expect(rolled.stateOverrides?.CHN_NORTH).toBeUndefined();
     expect(rolled.stateOverrides?.DEU_RHINE).toBeUndefined();
+  });
+
+  it('guarantees DEU_RHINE transition on storm-1936 Turn 3 even when BYOK omits territoryTransfers', () => {
+    const w1 = createPresetWorld('storm-1936', 'ja');
+    const w2 = { ...w1, turn: 2, date: '1936年2月' };
+    const minimalByokDelta = parseTurnDelta(
+      JSON.stringify({
+        narrative: '独軍がラインラントへ進駐した。',
+        dateAdvance: '1936年3月',
+        metricDeltas: [{ id: 'tension', delta: 8, reason: 'Rhineland' }],
+      }),
+    );
+    const w3 = applyTurnDelta(w2, '欧州情勢を注視しつつ国内整備を進める', minimalByokDelta);
+    expect(w3.turn).toBe(3);
+    expect(w3.stateOverrides?.DEU_RHINE?.factionId).toBe('germany');
   });
 
   it('parses TurnDelta v0.3 anchor extensions in jsonParser', () => {

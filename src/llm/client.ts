@@ -1,4 +1,4 @@
-import { generateDemoNpcReply, generateDemoTurn } from '../engine/demoEngine';
+import { generateDemoNpcReply, generateDemoTurn, validatePlayerCommand } from '../engine/demoEngine';
 import { parseNpcReplyDelta, parseSafeJsonObject, parseTurnDelta } from '../engine/jsonParser';
 import {
   buildNpcReplyPrompt,
@@ -253,6 +253,23 @@ export async function runTurnSimulation(
   playerAction: string,
   config: LLMConfig,
 ): Promise<TurnDelta> {
+  const validation = validatePlayerCommand(playerAction, config.outputLanguage);
+  if (!validation.valid) {
+    return {
+      rejected: true,
+      rejectionReason: validation.reason,
+      narrative: validation.reason ?? '',
+      dateAdvance: world.date,
+      metricDeltas: [],
+      regionUpdates: [],
+      factionUpdates: [],
+      news: [],
+      socialPosts: [],
+      characterMessages: [],
+      suggestedActions: world.suggestedActions,
+    };
+  }
+
   if (config.provider === 'demo') {
     await delay(360);
     return generateDemoTurn(world, playerAction, config.outputLanguage);

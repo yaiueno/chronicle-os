@@ -9,7 +9,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isConditionMet } from '../engine/stateReducer';
 import type { UIStrings } from '../i18n/strings';
 import type { WorldState } from '../types/world';
@@ -33,6 +33,25 @@ export function CommandApp({
 }: CommandAppProps) {
   const [tab, setTab] = useState<'brief' | 'history'>('brief');
   const [commandInput, setCommandInput] = useState('');
+  const [simElapsedSec, setSimElapsedSec] = useState(0);
+
+  useEffect(() => {
+    if (!isSimulating) {
+      setSimElapsedSec(0);
+      return;
+    }
+    const timer = setInterval(() => {
+      setSimElapsedSec((s) => s + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isSimulating]);
+
+  const runningStageLabel =
+    simElapsedSec < 5
+      ? strings.command.runningStages[0]
+      : simElapsedSec < 18
+        ? strings.command.runningStages[1]
+        : strings.command.runningStages[2];
 
   const latestTurn = world.timeline[0];
   const objective = world.objective;
@@ -351,7 +370,9 @@ export function CommandApp({
               >
                 <Play className="w-3.5 h-3.5" />
                 <span>
-                  {isSimulating ? strings.command.runningTurn : strings.command.executeTurn}
+                  {isSimulating
+                    ? `${runningStageLabel}${simElapsedSec >= 3 ? ` (${simElapsedSec}s)` : ''}`
+                    : strings.command.executeTurn}
                 </span>
               </button>
             </div>

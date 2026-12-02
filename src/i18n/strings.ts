@@ -20,6 +20,7 @@ export interface UIStrings {
     inputPlaceholder: string;
     executeTurn: string;
     runningTurn: string;
+    runningStages: [string, string, string];
     suggestedHeading: string;
     playerOrder: string;
     rollbackBtn: string;
@@ -178,6 +179,11 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
       inputPlaceholder: '次の指令・政策・外交アクションを入力（Ctrl+Enterで実行）',
       executeTurn: 'ターンを実行',
       runningTurn: 'シミュレーション計算中...',
+      runningStages: [
+        '指令を解析・送信中...',
+        '情勢・外交反応を演算中...',
+        '地図・紙面・世論を更新中...',
+      ],
       suggestedHeading: '推奨アクション案',
       playerOrder: '発令した指令',
       rollbackBtn: 'このターンへ巻き戻す',
@@ -228,7 +234,7 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     comms: {
       roster: '要人・連絡網',
       trust: '信頼度',
-      placeholder: '相手へのメッセージを送信（状況を踏まえて返信します）',
+      placeholder: '相手への電文を入力（状況を踏まえて返信します）',
       send: '電文を送信',
       sending: '受信中...',
       noSelection: '左のリストから対話する人物を選択してください。',
@@ -334,6 +340,11 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
       inputPlaceholder: 'Issue next executive command or diplomatic move (Ctrl+Enter to run)',
       executeTurn: 'Advance Turn',
       runningTurn: 'Simulating turn...',
+      runningStages: [
+        'Parsing directive...',
+        'Simulating state reactions...',
+        'Updating map & press...',
+      ],
       suggestedHeading: 'Suggested Directives',
       playerOrder: 'Directive Issued',
       rollbackBtn: 'Restore this turn',
@@ -384,7 +395,7 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     comms: {
       roster: 'Key Envoys',
       trust: 'Trust',
-      placeholder: 'Send a direct message in-world...',
+      placeholder: 'Draft a dispatch in-world...',
       send: 'Send Dispatch',
       sending: 'Awaiting reply...',
       noSelection: 'Select a contact on the left to open a secure channel.',
